@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permainan Matematika</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            transition: background-color 0.3s;
+        }
+        .container {
+            max-width: 90%;
+            margin: auto;
+            min-height: 100vh;
+        }
+        .text-green-600 {
+            color: #2e8b57;
+        }
+        .btn-level, .btn-time {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .btn-level:hover {
+            box-shadow: 0 4px 12px rgba(255, 140, 107, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-time:hover {
+            box-shadow: 0 4px 12px rgba(255, 196, 78, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-level.selected {
+            background-color: #e55c3c;
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(255, 140, 107, 0.6);
+        }
+        .btn-time.selected {
+            background-color: #d1a63c;
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(255, 196, 78, 0.6);
+        }
+        /* Game specific styles */
+        .question-box {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #answerInput {
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .correct-answer-flash {
+            animation: correctFlash 0.5s ease-out;
+        }
+        .incorrect-answer-flash {
+            animation: incorrectFlash 0.5s ease-out;
+        }
+        @keyframes correctFlash {
+            0% { background-color: transparent; }
+            50% { background-color: #d4edda; }
+            100% { background-color: transparent; }
+        }
+        @keyframes incorrectFlash {
+            0% { background-color: transparent; }
+            50% { background-color: #f8d7da; }
+            100% { background-color: transparent; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="container p-8">
+    <!-- Main game container, hidden initially -->
+    <div id="game-screen" class="hidden flex flex-col items-center justify-center space-y-8 bg-white p-8 rounded-2xl shadow-xl transition-all duration-500 transform scale-95">
+        <div class="w-full flex justify-between items-center text-xl font-bold">
+            <div id="timer" class="bg-gray-200 py-2 px-4 rounded-xl shadow-inner">Waktu: <span class="font-normal text-gray-700">--:--</span></div>
+            <div id="score" class="bg-gray-200 py-2 px-4 rounded-xl shadow-inner">Skor: <span class="font-normal text-gray-700">0</span></div>
+        </div>
+        <div id="question-area" class="w-full text-center">
+            <div class="question-box text-5xl md:text-6xl font-extrabold text-gray-800 transition-all duration-300">
+                <span id="number1"></span>
+                <span class="mx-4">×</span>
+                <span id="number2"></span>
+            </div>
+            <div id="resultMessage" class="h-8 mt-2 text-lg font-semibold"></div>
+        </div>
+        <input type="number" id="answerInput" placeholder="Masukkan jawaban" class="w-full max-w-sm px-6 py-4 text-center text-2xl rounded-xl border-2 border-gray-300 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-500 shadow-md">
+    </div>
+
+    <!-- Start screen container -->
+    <div id="start-screen" class="bg-white p-8 rounded-2xl shadow-xl transition-all duration-500">
+        <div class="text-center space-y-4">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-800 tracking-wide">PERMAINAN MATEMATIKA</h1>
+            <h2 class="text-xl md:text-2xl font-bold text-green-600 tracking-wide">KETANGKASAN PERKALIAN</h2>
+            <div class="w-20 h-20 mx-auto mt-6 flex items-center justify-center bg-gray-400 rounded-full shadow-lg">
+                <span class="text-5xl font-extrabold text-white">×</span>
+            </div>
+            <h3 class="mt-8 text-lg font-semibold text-gray-700">PILIH JUMLAH DIGIT ANGKA</h3>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button class="btn-level bg-[#ff8c6b] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-digits="1">Satuan</button>
+                <button class="btn-level bg-[#ff8c6b] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-digits="2">Puluhan</button>
+                <button class="btn-level bg-[#ff8c6b] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-digits="3">Ratusan</button>
+                <button class="btn-level bg-[#ff8c6b] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-digits="4">Ribuan</button>
+                <button class="btn-level bg-[#ff8c6b] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-digits="5">Puluh Ribuan</button>
+            </div>
+            <h3 class="mt-8 text-lg font-semibold text-gray-700">PILIH WAKTU UNTUK BERMAIN SEBANYAK-BANYAKNYA.</h3>
+            <div class="flex flex-wrap justify-center gap-3">
+                <button class="btn-time bg-[#ffc44e] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-time="1">1 Menit</button>
+                <button class="btn-time bg-[#ffc44e] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-time="2">2 Menit</button>
+                <button class="btn-time bg-[#ffc44e] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-time="3">3 Menit</button>
+                <button class="btn-time bg-[#ffc44e] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-time="4">4 Menit</button>
+                <button class="btn-time bg-[#ffc44e] text-white py-3 px-6 rounded-xl font-semibold shadow-md" data-time="5">5 Menit</button>
+            </div>
+            <button id="startGameBtn" disabled class="mt-8 py-4 px-12 bg-blue-500 text-white font-bold rounded-xl shadow-lg hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-300">
+                Mulai Permainan
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Mendapatkan elemen DOM yang diperlukan
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const levelButtons = document.querySelectorAll('.btn-level');
+        const timeButtons = document.querySelectorAll('.btn-time');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const timerEl = document.getElementById('timer');
+        const scoreEl = document.getElementById('score');
+        const number1El = document.getElementById('number1');
+        const number2El = document.getElementById('number2');
+        const answerInput = document.getElementById('answerInput');
+        const resultMessageEl = document.getElementById('resultMessage');
+
+        // State permainan
+        let selectedDigits = null;
+        let selectedTime = null;
+        let score = 0;
+        let timeLeft = 0;
+        let timerInterval;
+
+        // Fungsi untuk mengelola logika tombol dan state
+        function handleLevelSelection(event) {
+            levelButtons.forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedDigits = parseInt(event.target.dataset.digits);
+            checkStartButton();
+        }
+
+        function handleTimeSelection(event) {
+            timeButtons.forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+            selectedTime = parseInt(event.target.dataset.time);
+            checkStartButton();
+        }
+
+        function checkStartButton() {
+            if (selectedDigits && selectedTime) {
+                startGameBtn.disabled = false;
+            }
+        }
+
+        function generateQuestion() {
+            const max = Math.pow(10, selectedDigits) - 1;
+            const min = selectedDigits === 1 ? 1 : Math.pow(10, selectedDigits - 1);
+            let num1 = Math.floor(Math.random() * (max - min + 1)) + min;
+            let num2 = Math.floor(Math.random() * (max - min + 1)) + min;
+            
+            number1El.textContent = num1;
+            number2El.textContent = num2;
+            answerInput.value = '';
+            answerInput.focus();
+        }
+
+        function checkAnswer() {
+            const num1 = parseInt(number1El.textContent);
+            const num2 = parseInt(number2El.textContent);
+            const userAnswer = parseInt(answerInput.value);
+            
+            if (userAnswer === (num1 * num2)) {
+                score++;
+                scoreEl.querySelector('span').textContent = score;
+                resultMessageEl.textContent = "Benar!";
+                resultMessageEl.className = "h-8 mt-2 text-lg font-semibold text-green-600";
+                
+                // Animasi kilat hijau
+                gameScreen.classList.add('correct-answer-flash');
+                setTimeout(() => {
+                    gameScreen.classList.remove('correct-answer-flash');
+                }, 500);
+
+                generateQuestion();
+            } else if (answerInput.value.length === (num1 * num2).toString().length) {
+                resultMessageEl.textContent = "Salah!";
+                resultMessageEl.className = "h-8 mt-2 text-lg font-semibold text-red-600";
+                
+                // Animasi kilat merah
+                gameScreen.classList.add('incorrect-answer-flash');
+                setTimeout(() => {
+                    gameScreen.classList.remove('incorrect-answer-flash');
+                }, 500);
+            } else {
+                resultMessageEl.textContent = "";
+            }
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerEl.querySelector('span').textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert(`Waktu habis! Skor Anda adalah ${score}.`);
+                // Kembali ke halaman awal
+                score = 0;
+                scoreEl.querySelector('span').textContent = score;
+                startScreen.classList.remove('hidden', 'transform', 'scale-95');
+                gameScreen.classList.add('hidden', 'transform', 'scale-95');
+                resetState();
+            }
+            timeLeft--;
+        }
+
+        function resetState() {
+            selectedDigits = null;
+            selectedTime = null;
+            startGameBtn.disabled = true;
+            levelButtons.forEach(btn => btn.classList.remove('selected'));
+            timeButtons.forEach(btn => btn.classList.remove('selected'));
+            resultMessageEl.textContent = "";
+        }
+
+        // Event listeners untuk tombol
+        levelButtons.forEach(btn => btn.addEventListener('click', handleLevelSelection));
+        timeButtons.forEach(btn => btn.addEventListener('click', handleTimeSelection));
+
+        startGameBtn.addEventListener('click', () => {
+            if (selectedDigits && selectedTime) {
+                // Sembunyikan layar awal, tampilkan layar permainan
+                startScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                setTimeout(() => {
+                    gameScreen.classList.remove('scale-95');
+                }, 10);
+                
+                score = 0;
+                scoreEl.querySelector('span').textContent = score;
+                timeLeft = selectedTime * 60;
+                
+                generateQuestion();
+                timerInterval = setInterval(updateTimer, 1000);
+            }
+        });
+
+        // Event listener untuk input jawaban
+        answerInput.addEventListener('input', checkAnswer);
+        answerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+    });
+</script>
+</body>
+</html>
